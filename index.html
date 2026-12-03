@@ -334,8 +334,16 @@ function animate(){
  car.position.x+=(playerX-car.position.x)*.12;
 
  // Drive forward
- car.position.z-=speed;
- distance+=speed;
+const movement = speed * 2;
+
+car.position.z -= movement;
+distance += movement;
+
+// Move road towards the player
+road.position.z += movement;
+if(road.position.z > 100){
+  road.position.z -= 200;
+}
 
  // Wheels rotate
  wheels.forEach(w=>w.rotation.x+=speed*.8);
