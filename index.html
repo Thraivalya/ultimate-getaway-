@@ -336,47 +336,47 @@ function animate(){
 
  car.position.x+=(playerX-car.position.x)*.12;
 
- // Drive forward
-const movement = speed * 2;
+ 
+ // Drive forward - improved movement
+ const movement = speed * 2;
 
-car.position.z -= movement;
-distance += movement;
+ // Keep car at fixed forward position
+ car.position.z = 0;
 
-// Move road towards the player
-road.position.z += movement;
-if(road.position.z > 100){
-  road.position.z -= 200;
-}
+ // Track distance
+ distance += movement;
 
- // Wheels rotate
- wheels.forEach(w=>w.rotation.x+=speed*.8);
-
- // Move road markings towards player
- markings.forEach(mark=>{
-  mark.position.z+=speed*2;
-  if(mark.position.z>12)mark.position.z-=480;
+ // Move road markings
+ markings.forEach(mark => {
+   mark.position.z += movement;
+   if(mark.position.z > 12) {
+     mark.position.z -= 480;
+   }
  });
 
- // Move scenery towards player to create endless road
- scenery.forEach(obj=>{
-  obj.position.z+=speed*2;
-  if(obj.position.z>18){
-   obj.position.z-=440;
-  }
+ // Move trees and buildings
+ scenery.forEach(obj => {
+   obj.position.z += movement;
+   if(obj.position.z > 18) {
+     obj.position.z -= 440;
+   }
  });
 
- // Camera follows behind the car
- const targetCamera=new THREE.Vector3(
-  car.position.x*.65,
-  5.2,
-  car.position.z+9
+ // Rotate wheels
+ wheels.forEach(w => {
+   w.rotation.x += speed * 0.8;
+ });
+
+ // Camera follows car
+ const targetCamera = new THREE.Vector3(
+   car.position.x * 0.65,
+   5.2,
+   9
  );
- camera.position.lerp(targetCamera,.08);
- camera.lookAt(
-  car.position.x,
-  1,
-  car.position.z-4
- );
+
+ camera.position.lerp(targetCamera, 0.08);
+ camera.lookAt(car.position.x, 1, -4);
+ 
 
  // HUD
  document.getElementById("speed").textContent=
