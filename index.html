@@ -284,10 +284,7 @@ function holdButton(id,onStart,onEnd){
 
 holdButton("left",()=>turnLeft=true,()=>turnLeft=false);
 holdButton("right",()=>turnRight=true,()=>turnRight=false);
-document.getElementById("gas").addEventListener("click",()=>{
- acceleration=true;
- speed=0.3;
-});
+holdButton("gas",()=>acceleration=true,()=>acceleration=false);
 holdButton("brake",()=>braking=true,()=>braking=false);
 
 // Keyboard controls
