@@ -74,6 +74,7 @@ button{border:0;border-radius:10px;padding:13px 17px;background:#ffae24;color:#1
  </div>
  <div class="group">
   <button class="control small" id="brake">BRAKE</button>
+  <button class="control small" id="reverse">REV</button>
   <button class="control small" id="nitro">NITRO</button>
   <button class="control" id="gas">▲</button>
  </div>
@@ -113,7 +114,7 @@ function say(text){
 function updateHUD(){
  $("money").textContent=money;
  $("wanted").textContent=wanted;
- $("speed").textContent=Math.round(speed);
+ $("speed").textContent=Math.round(Math.abs(speed))+(speed<0?" REV":"");
  $("mission").textContent=missionComplete?
  "Mission: Completed! Find another contract":
  missionActive?"Mission: Deliver the secret cargo":
@@ -348,6 +349,7 @@ function bindControl(id,key){
 
 bindControl("gas","gas");
 bindControl("brake","brake");
+bindControl("reverse","reverse");
 bindControl("left","left");
 bindControl("right","right");
 bindControl("nitro","nitro");
