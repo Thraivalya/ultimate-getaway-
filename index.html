@@ -228,10 +228,17 @@ addEventListener('keyup',e=>{
 });
 
 // START BUTTON
-document.getElementById('play').onclick=()=>{
- playing=true;
- document.getElementById('start').style.display='none';
-};
+document.getElementById('play').addEventListener('click', function(){
+
+ playing = true;
+
+ speed = 0;
+
+ document.getElementById('start').style.display = 'none';
+
+ console.log("GAME STARTED");
+
+});
 
 // RESET TRAFFIC CARS
 function resetTraffic(t){
@@ -242,7 +249,7 @@ function resetTraffic(t){
 // MAIN GAME LOOP
 function animate(){
  requestAnimationFrame(animate);
-
+console.log("GAME LOOP RUNNING");
  if(playing){
 
   if(gas)speed=Math.min(speed+.15,180);
