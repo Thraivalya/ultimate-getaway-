@@ -3,172 +3,419 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>The Ultimate Getaway</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101820;color:white;font-family:Arial;touch-action:none}
-canvas{display:block}
-#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between}
-.panel{background:#101820dd;padding:10px;border-radius:10px;font-size:12px}
-#speed{font-size:23px;color:#36eaff;font-weight:bold}
+
+body{
+ margin:0;
+ overflow:hidden;
+ background:#101820;
+ color:white;
+ font-family:Arial,sans-serif;
+ touch-action:none;
+}
+
+canvas{
+ display:block;
+ position:fixed;
+ inset:0;
+ z-index:0;
+}
+
+#hud{
+ position:absolute;
+ top:10px;
+ left:10px;
+ right:10px;
+ display:flex;
+ justify-content:space-between;
+ z-index:2;
+ pointer-events:none;
+}
+
+.panel{
+ background:#101820dd;
+ padding:10px;
+ border-radius:10px;
+ font-size:12px;
+}
+
+#speed{
+ font-size:23px;
+ color:#36eaff;
+ font-weight:bold;
+}
+
 #money{color:#58ff9b}
-#mission{position:absolute;top:80px;left:10px;background:#101820dd;padding:10px;border-radius:8px}
-#controls{position:absolute;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px}
-.group{display:flex;gap:10px}
-.control{width:65px;height:65px;border-radius:50%;border:2px solid white;background:#17324ddd;color:white;font-size:25px;touch-action:none}
+
+#mission{
+ position:absolute;
+ top:85px;
+ left:10px;
+ background:#101820dd;
+ padding:10px;
+ border-radius:8px;
+ font-size:13px;
+ z-index:2;
+}
+
+#controls{
+ position:absolute;
+ bottom:20px;
+ left:0;
+ right:0;
+ display:flex;
+ justify-content:space-between;
+ padding:0 15px;
+ z-index:3;
+}
+
+.group{
+ display:flex;
+ gap:10px;
+}
+
+.control{
+ width:65px;
+ height:65px;
+ border-radius:50%;
+ border:2px solid white;
+ background:#17324ddd;
+ color:white;
+ font-size:25px;
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+}
+
 #gas{background:#087b45}
 #brake{background:#a32929}
-#start{position:absolute;inset:0;background:#07121eef;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:5}
+
+#start{
+ position:absolute;
+ inset:0;
+ background:#07121eef;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:20px;
+ z-index:5;
+}
+
 #start h1{color:#ffc84c}
-#start button{background:#078b50;color:white;border:0;padding:15px 32px;border-radius:10px;font-size:18px}
+
+#play{
+ background:#078b50;
+ color:white;
+ border:0;
+ padding:15px 32px;
+ border-radius:10px;
+ font-size:18px;
+}
+
+#message{
+ position:absolute;
+ top:45%;
+ width:100%;
+ text-align:center;
+ font-size:18px;
+ font-weight:bold;
+ pointer-events:none;
+ z-index:2;
+}
 </style>
 </head>
+
 <body>
+
 <div id="hud">
- <div class="panel"><b>THE ULTIMATE GETAWAY</b><br><span id="speed">0 KM/H</span></div>
- <div class="panel"><span id="money">CASH: $0</span><br><span id="police">POLICE: CHASING</span></div>
+ <div class="panel">
+  <b>THE ULTIMATE GETAWAY</b><br>
+  <span id="speed">0 KM/H</span>
+ </div>
+
+ <div class="panel">
+  <span id="money">CASH: $0</span><br>
+  <span id="police">POLICE: CHASING</span>
+ </div>
 </div>
-<div id="mission">MISSION: Escape the police<br>DISTANCE: <span id="distance">0</span> m</div>
+
+<div id="mission">
+ MISSION: Escape the police<br>
+ DISTANCE: <span id="distance">0</span> m
+</div>
+
 <div id="controls">
  <div class="group">
   <button class="control" id="left">◀</button>
   <button class="control" id="right">▶</button>
  </div>
+
  <div class="group">
   <button class="control" id="brake">▼</button>
   <button class="control" id="gas">▲</button>
  </div>
 </div>
+
+<div id="message"></div>
+
 <div id="start">
  <h1>THE ULTIMATE GETAWAY</h1>
  <h3>🏎️ Drive • 🚔 Escape • 💰 Earn</h3>
  <p>Escape the police and become the ultimate getaway driver!</p>
  <button id="play">START GAME</button>
 </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
 <script>
+
+// CHECK THREE.JS
+if(typeof THREE==="undefined"){
+ document.getElementById("message").textContent=
+ "Three.js could not load. Check your internet connection.";
+ throw new Error("Three.js not loaded");
+}
+
+// SCENE
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87bce0);
-scene.fog=new THREE.Fog(0x87bce0,40,220);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-camera.position.set(0,6,12);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+scene.fog=new THREE.Fog(0x87bce0,50,260);
+
+// CAMERA
+const camera=new THREE.PerspectiveCamera(
+ 65,
+ innerWidth/innerHeight,
+ .1,
+ 600
+);
+
+camera.position.set(0,7,20);
+camera.lookAt(0,1,-8);
+
+// RENDERER
+const renderer=new THREE.WebGLRenderer({
+ antialias:true
+});
+
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x53634a,2));
+
+// LIGHTING
+scene.add(
+ new THREE.HemisphereLight(0xffffff,0x53634a,2)
+);
+
 const sunlight=new THREE.DirectionalLight(0xffffff,2);
 sunlight.position.set(-15,30,15);
 sunlight.castShadow=true;
 scene.add(sunlight);
 
-function mat(color){return new THREE.MeshStandardMaterial({color,roughness:.8})}
-function box(w,h,d,color,x,y,z,parent=scene){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
- parent.add(m);return m;
+// MATERIAL
+function mat(color){
+ return new THREE.MeshStandardMaterial({
+  color:color,
+  roughness:.8
+ });
 }
 
-// ROAD AND GROUND
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat(0x397d35));
-ground.rotation.x=-Math.PI/2;ground.position.y=-.15;scene.add(ground);
-const road=new THREE.Mesh(new THREE.PlaneGeometry(18,600),mat(0x292d32));
-road.rotation.x=-Math.PI/2;road.position.z=-200;scene.add(road);
+// BOX CREATION
+function box(w,h,d,color,x,y,z,parent=scene){
+ const m=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  mat(color)
+ );
+
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+
+ parent.add(m);
+ return m;
+}
+
+// GROUND
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(600,600),
+ mat(0x397d35)
+);
+
+ground.rotation.x=-Math.PI/2;
+ground.position.set(0,-.15,-140);
+scene.add(ground);
+
+// ROAD
+const road=new THREE.Mesh(
+ new THREE.PlaneGeometry(18,360),
+ mat(0x292d32)
+);
+
+road.rotation.x=-Math.PI/2;
+road.position.set(0,0,-150);
+scene.add(road);
+
+// ROAD EDGES
+box(.25,.08,360,0xffffff,-8.8,.04,-150);
+box(.25,.08,360,0xffffff,8.8,.04,-150);
+
+// ROAD LINES
 const roadLines=[];
-for(let z=-390;z<20;z+=12)roadLines.push(box(.18,.04,5,0xffffff,0,.04,z));
-box(.25,.12,600,0xffffff,-8.8,.05,-200);
-box(.25,.12,600,0xffffff,8.8,.05,-200);
+
+for(let z=-320;z<20;z+=12){
+ roadLines.push(
+  box(.18,.04,5,0xffffff,0,.05,z)
+ );
+}
 
 // TREES
 const trees=[];
+
 function createTree(x,z){
+
  const tree=new THREE.Group();
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.2,.28,2,8),mat(0x70472c));
- trunk.position.y=1;tree.add(trunk);
- const leaves=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.4,8),mat(0x145b27));
- leaves.position.y=3;tree.add(leaves);
- tree.position.set(x,0,z);scene.add(tree);trees.push(tree);
+
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.2,.28,2,8),
+  mat(0x70472c)
+ );
+
+ trunk.position.y=1;
+ tree.add(trunk);
+
+ const leaves=new THREE.Mesh(
+  new THREE.ConeGeometry(1.3,3.4,8),
+  mat(0x145b27)
+ );
+
+ leaves.position.y=3;
+ tree.add(leaves);
+
+ tree.position.set(x,0,z);
+ scene.add(tree);
+ trees.push(tree);
 }
-for(let z=-380;z<20;z+=14){
+
+for(let z=-320;z<20;z+=14){
  createTree(-13-Math.random()*5,z);
  createTree(13+Math.random()*5,z);
 }
 
-// CITY BUILDINGS
+// BUILDINGS
 const buildings=[];
-for(let z=-350;z<20;z+=30){
+
+for(let z=-330;z<20;z+=30){
+
  for(const x of [-25,25]){
+
   const h=10+Math.random()*18;
-  buildings.push(box(8,h,9,0x778b9b,x,h/2,z));
+
+  buildings.push(
+   box(8,h,9,0x778b9b,x,h/2,z)
+  );
  }
 }
-// PLAYER SPORTS CAR
+
+// PLAYER CAR
 const car=new THREE.Group();
 scene.add(car);
-car.position.set(0,0,3);
+car.position.set(0,0,4);
 
+// BACKUP CAR
 const fallback=new THREE.Group();
 car.add(fallback);
 
 box(2,.7,4,0xd71920,0,.85,0,fallback);
 box(1.5,.8,1.8,0x263746,0,1.5,-.2,fallback);
 
+// WHEELS
+const wheels=[];
+
 for(const x of [-1,1]){
  for(const z of [-1.25,1.25]){
+
   const wheel=new THREE.Mesh(
-   new THREE.CylinderGeometry(.42,.42,.3,16),
+   new THREE.CylinderGeometry(.42,.42,.3,20),
    mat(0x111111)
   );
+
   wheel.rotation.z=Math.PI/2;
   wheel.position.set(x,.45,z);
+
   fallback.add(wheel);
+  wheels.push(wheel);
  }
 }
 
-// LOAD YOUR ACTUAL GLB CAR MODEL
-const loader=new THREE.GLTFLoader();
+// OPTIONAL REAL GLB CAR
+if(THREE.GLTFLoader){
 
-loader.load(
- 'Red-sports-car.glb',
- function(g){
-  const model=g.scene;
-  const bounds=new THREE.Box3().setFromObject(model);
-  const size=bounds.getSize(new THREE.Vector3());
-  const scale=4/Math.max(size.x,size.z);
-  model.scale.setScalar(scale);
-  const center=bounds.getCenter(new THREE.Vector3());
-  model.position.set(
-   -center.x*scale,
-   -bounds.min.y*scale,
-   -center.z*scale
-  );
-  car.remove(fallback);
-  car.add(model);
-  console.log("Sports car loaded!");
- },
- undefined,
- function(error){
-  console.log("GLB not loaded. Using backup car.",error);
- }
-);
+ const loader=new THREE.GLTFLoader();
 
-// TRAFFIC VEHICLES
+ loader.load(
+  "Red-sports-car.glb",
+
+  function(g){
+
+   const model=g.scene;
+
+   const bounds=new THREE.Box3().setFromObject(model);
+   const size=bounds.getSize(new THREE.Vector3());
+
+   const scale=4/Math.max(size.x,size.z);
+
+   model.scale.setScalar(scale);
+
+   model.position.set(
+    -bounds.getCenter(new THREE.Vector3()).x*scale,
+    -bounds.min.y*scale,
+    -bounds.getCenter(new THREE.Vector3()).z*scale
+   );
+
+   car.remove(fallback);
+   car.add(model);
+
+   console.log("GLB SPORTS CAR LOADED");
+  },
+
+  undefined,
+
+  function(error){
+   console.log("GLB not found. Backup car is active.");
+  }
+ );
+}
+
+// TRAFFIC
 const traffic=[];
 
 function createTraffic(z){
+
  const t=new THREE.Group();
+
  box(1.8,.75,3.5,0x167dc1,0,.8,0,t);
  box(1.4,.6,1.7,0x293c50,0,1.4,-.1,t);
- t.position.set((Math.random()-.5)*12,0,z);
+
+ t.position.set(
+  (Math.random()-.5)*12,
+  0,
+  z
+ );
+
  scene.add(t);
  traffic.push(t);
 }
 
 for(let i=0;i<7;i++){
- createTraffic(-40-i*45);
+ createTraffic(-40-i*42);
 }
 
 // POLICE CAR
@@ -180,171 +427,251 @@ box(1.5,.7,1.8,0x142b43,0,1.5,0,police);
 const redLight=box(.4,.18,.3,0xff0000,-.3,2,0,police);
 const blueLight=box(.4,.18,.3,0x0055ff,.3,2,0,police);
 
-police.position.set(0,0,17);
+police.position.set(0,0,13);
 scene.add(police);
- 
-// GAME CONTROLS AND VARIABLES
+
+// GAME VARIABLES
 let speed=0;
 let distance=0;
 let money=0;
-let playing=false;
 
+let playing=false;
 let gas=false;
 let brake=false;
 let left=false;
 let right=false;
 
+let missionComplete=false;
+
+// MOBILE CONTROLS
 function hold(id,callback){
+
  const button=document.getElementById(id);
 
- button.addEventListener('pointerdown',e=>{
+ button.addEventListener("pointerdown",e=>{
   e.preventDefault();
   callback(true);
+
+  if(button.setPointerCapture){
+   button.setPointerCapture(e.pointerId);
+  }
  });
 
- ['pointerup','pointercancel','pointerleave'].forEach(event=>{
-  button.addEventListener(event,()=>callback(false));
- });
+ function release(e){
+  callback(false);
+ }
+
+ button.addEventListener("pointerup",release);
+ button.addEventListener("pointercancel",release);
+ button.addEventListener("lostpointercapture",release);
 }
 
-hold('gas',v=>gas=v);
-hold('brake',v=>brake=v);
-hold('left',v=>left=v);
-hold('right',v=>right=v);
+hold("gas",v=>gas=v);
+hold("brake",v=>brake=v);
+hold("left",v=>left=v);
+hold("right",v=>right=v);
 
 // KEYBOARD CONTROLS
-addEventListener('keydown',e=>{
- if(e.key==='ArrowUp'||e.key==='w')gas=true;
- if(e.key==='ArrowDown'||e.key==='s')brake=true;
- if(e.key==='ArrowLeft'||e.key==='a')left=true;
- if(e.key==='ArrowRight'||e.key==='d')right=true;
-});
+window.addEventListener("keydown",e=>{
 
-addEventListener('keyup',e=>{
- if(e.key==='ArrowUp'||e.key==='w')gas=false;
- if(e.key==='ArrowDown'||e.key==='s')brake=false;
- if(e.key==='ArrowLeft'||e.key==='a')left=false;
- if(e.key==='ArrowRight'||e.key==='d')right=false;
-});
-
-// START BUTTON
-document.getElementById('play').addEventListener('click', function(){
-
- playing = true;
-
- speed = 0;
-
- document.getElementById('start').style.display = 'none';
-
- console.log("GAME STARTED");
+ if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")gas=true;
+ if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")brake=true;
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")left=true;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")right=true;
 
 });
 
-// RESET TRAFFIC CARS
+window.addEventListener("keyup",e=>{
+
+ if(e.key==="ArrowUp"||e.key.toLowerCase()==="w")gas=false;
+ if(e.key==="ArrowDown"||e.key.toLowerCase()==="s")brake=false;
+ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")left=false;
+ if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")right=false;
+
+});
+
+// START GAME
+document.getElementById("play").addEventListener("click",()=>{
+
+ playing=true;
+ speed=0;
+
+ document.getElementById("start").style.display="none";
+
+});
+
+// RESET TRAFFIC
 function resetTraffic(t){
- t.position.z=-300-Math.random()*80;
+
+ t.position.z=-280-Math.random()*60;
  t.position.x=(Math.random()-.5)*12;
+
 }
+
+// TIME
+const clock=new THREE.Clock();
 
 // MAIN GAME LOOP
 function animate(){
+
  requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.05);
+
  if(playing){
 
-  if(gas)speed=Math.min(speed+.15,180);
-  else speed=Math.max(speed-.025,0);
+  // ACCELERATION
+  if(gas){
+   speed=Math.min(speed+65*dt,180);
+  }else{
+   speed=Math.max(speed-12*dt,0);
+  }
 
-  if(brake)speed=Math.max(speed-.45,0);
+  // BRAKING
+  if(brake){
+   speed=Math.max(speed-110*dt,0);
+  }
 
-  if(left)car.position.x-=.14;
-  if(right)car.position.x+=.14;
+  // STEERING
+  if(left){
+   car.position.x-=7*dt;
+  }
+
+  if(right){
+   car.position.x+=7*dt;
+  }
 
   car.position.x=THREE.MathUtils.clamp(
    car.position.x,-7,7
   );
 
-  const move = speed * 0.08;
+  // FORWARD WORLD MOVEMENT
+  const move=speed*.035*dt;
 
-  distance+=move;
-  money+=move*.02;
+  distance+=move*4;
+  money+=move*.08;
 
-  // ROAD MOVEMENT
-  car.position.z -= move;
+  // WHEEL ROTATION
+  wheels.forEach(w=>{
+   w.rotation.x+=move*2;
+  });
+
+  // ROAD MARKINGS
   roadLines.forEach(line=>{
+
    line.position.z+=move;
-   if(line.position.z>15)line.position.z=-390;
+
+   if(line.position.z>15){
+    line.position.z=-320;
+   }
+
   });
 
-  // TREES MOVEMENT
+  // TREES
   trees.forEach(tree=>{
+
    tree.position.z+=move;
-   if(tree.position.z>20)tree.position.z=-380;
+
+   if(tree.position.z>25){
+    tree.position.z=-320;
+   }
+
   });
 
-  // BUILDINGS MOVEMENT
+  // BUILDINGS
   buildings.forEach(building=>{
+
    building.position.z+=move;
-   if(building.position.z>30)building.position.z=-350;
+
+   if(building.position.z>35){
+    building.position.z=-330;
+   }
+
   });
 
-  // TRAFFIC MOVEMENT
+  // TRAFFIC
   traffic.forEach(t=>{
+
    t.position.z+=move*.8;
 
-   if(t.position.z>15)resetTraffic(t);
+   if(t.position.z>15){
+    resetTraffic(t);
+   }
 
+   // COLLISION
    if(
-    Math.abs(t.position.z-car.position.z)<2.5 &&
+    Math.abs(t.position.z-car.position.z)<2.7 &&
     Math.abs(t.position.x-car.position.x)<2
    ){
-    speed=Math.max(0,speed-1);
+    speed=Math.max(0,speed-45*dt);
    }
+
   });
 
   // POLICE CHASE
-  police.position.x=car.position.x*.7;
-  police.position.z=car.position.z+12+
-   Math.sin(Date.now()*.002)*2;
+  police.position.x+=(car.position.x*.7-police.position.x)*3*dt;
 
-  redLight.visible=Math.sin(Date.now()*.02)>0;
+  police.position.z=car.position.z+9+
+   Math.sin(performance.now()*.002)*1.2;
+
+  // FLASHING LIGHTS
+  redLight.visible=Math.sin(performance.now()*.02)>0;
   blueLight.visible=!redLight.visible;
 
   // CAMERA FOLLOW
-  camera.position.x+=(car.position.x-camera.position.x)*.04;
-  camera.lookAt(car.position.x,1,car.position.z-8);
+  camera.position.x+=(car.position.x-camera.position.x)*4*dt;
+
+  camera.lookAt(
+   car.position.x,
+   1,
+   car.position.z-10
+  );
 
   // HUD
-  document.getElementById('speed').textContent=
-   Math.round(speed)+' KM/H';
+  document.getElementById("speed").textContent=
+   Math.round(speed)+" KM/H";
 
-  document.getElementById('money').textContent=
-   'CASH: $'+Math.floor(money);
+  document.getElementById("money").textContent=
+   "CASH: $"+Math.floor(money);
 
-  document.getElementById('distance').textContent=
+  document.getElementById("distance").textContent=
    Math.floor(distance);
 
-  document.getElementById('police').textContent=
-   'POLICE: CHASING';
+  // MISSION
+  if(distance>=500&&!missionComplete){
 
-  document.getElementById('mission').innerHTML=
-   distance>=500
-   ?'MISSION COMPLETE! BONUS $500'
-   :'MISSION: Drive 500 metres<br>DISTANCE: '+Math.floor(distance)+' m';
+   missionComplete=true;
+   money+=500;
+
+   document.getElementById("message").textContent=
+    "MISSION COMPLETE! +$500";
+  }
+
+  document.getElementById("mission").innerHTML=
+   (missionComplete?"MISSION COMPLETE!":"MISSION: Drive 500 metres")+
+   "<br>DISTANCE: "+Math.floor(distance)+" m";
+
  }
 
+ // ALWAYS RENDER
  renderer.render(scene,camera);
+
 }
 
+// START ANIMATION
 animate();
 
 // SCREEN RESIZE
-window.addEventListener('resize',()=>{
- camera.aspect=window.innerWidth/window.innerHeight;
+window.addEventListener("resize",()=>{
+
+ camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
- renderer.setSize(window.innerWidth,window.innerHeight);
+
+ renderer.setSize(innerWidth,innerHeight);
+
 });
- 
+
 </script>
 </body>
-</html>
-
+ </html>
+ 
