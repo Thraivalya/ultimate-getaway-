@@ -50,6 +50,7 @@ body{margin:0;overflow:hidden;background:#101820;font-family:Arial;color:white}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+ <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 const canvas=document.getElementById("game");
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87ceeb);
@@ -214,6 +215,48 @@ for(const x of [-.72,.72]){
  makeCarPart(.4,.16,.08,0xff0000,x,1.03,2.17);
 }
 
+// LOAD REALISTIC RED SPORTS CAR
+const loader = new THREE.GLTFLoader();
+
+loader.load(
+  './Red-sports-car.glb',
+  function(gltf) {
+    const model = gltf.scene;
+
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+
+    const maxDimension = Math.max(size.x, size.z);
+    if (maxDimension === 0) return;
+
+    const scale = 4.3 / maxDimension;
+    model.scale.setScalar(scale);
+
+    model.position.set(
+      -center.x * scale,
+      -box.min.y * scale,
+      -center.z * scale
+    );
+
+    car.clear();
+    car.add(model);
+
+    model.traverse(function(obj) {
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+
+    console.log("RED SPORTS CAR LOADED!");
+  },
+  undefined,
+  function(error) {
+    console.error("CAR MODEL ERROR:", error);
+  }
+);
+ 
 // Trees and roadside buildings
 
 const scenery=[];
