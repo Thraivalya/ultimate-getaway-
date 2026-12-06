@@ -3,39 +3,38 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>The Ultimate Getaway</title>
 <script src="https://cdn.babylonjs.com/babylon.js"></script>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Arial;color:white}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:white;font-family:Arial}
 #game{width:100%;height:100%;display:block;touch-action:none}
 #startScreen{position:absolute;inset:0;background:linear-gradient(#07111ddd,#101820ee);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:5}
-h1{font-size:clamp(28px,7vw,48px);color:#ffca28;text-shadow:0 3px 15px #000;margin:10px}
-#startScreen p{color:#ddd}
-button{border:0;border-radius:12px;background:#ffb300;color:#171717;font-weight:bold;padding:13px 18px;font-size:16px;touch-action:none}
-#start{font-size:20px;padding:16px 35px;margin-top:20px}
-#hud{position:absolute;top:10px;left:10px;right:10px;display:none;justify-content:space-between;pointer-events:none;z-index:2}
-.panel{background:#07111dcc;padding:10px 13px;border-radius:10px;font-weight:bold}
+h1{font-size:clamp(28px,7vw,46px);color:#ffca28}
+button{border:0;border-radius:12px;background:#ffb300;color:#171717;font-weight:bold;padding:12px;font-size:14px;touch-action:none}
+#start{font-size:20px;padding:16px 35px}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:none;justify-content:space-between;z-index:2;pointer-events:none}
+.panel{background:#07111ddd;padding:10px;border-radius:10px;font-weight:bold}
 #controls{position:absolute;bottom:12px;left:10px;right:10px;display:none;justify-content:space-between;align-items:end;z-index:3;pointer-events:none}
 .pad,.drive{display:grid;gap:6px;pointer-events:auto}
-.pad{grid-template-columns:repeat(3,55px);grid-template-rows:repeat(2,52px)}
-.drive{grid-template-columns:repeat(2,68px)}
-.controls button{background:#172b42dd;color:white;border:1px solid #91a9c5;font-size:14px;padding:8px}
-.pad button{font-size:20px}
-#actions{position:absolute;right:10px;bottom:145px;display:none;flex-direction:column;gap:8px;z-index:4}
-#actions button{background:#e4a000;color:#111;padding:10px;font-size:13px}
-#message{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:#07111ddd;padding:8px 14px;border-radius:10px;display:none;z-index:4;text-align:center;white-space:nowrap}
-@media(max-width:380px){.pad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,45px)}.drive{grid-template-columns:repeat(2,58px)}button{font-size:13px}}
+.pad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(2,48px)}
+.drive{grid-template-columns:repeat(2,62px)}
+.controls button{background:#172b42dd;color:white;border:1px solid #91a9c5;padding:7px}
+.pad button{font-size:21px}
+#actions{position:absolute;right:10px;bottom:135px;display:none;flex-direction:column;gap:8px;z-index:4}
+#actions button{font-size:12px;padding:10px}
+#message{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:#07111ddd;padding:9px 13px;border-radius:10px;display:none;z-index:4;white-space:nowrap}
 </style>
 </head>
 <body>
+
 <canvas id="game"></canvas>
 
 <div id="startScreen">
 <h1>THE ULTIMATE GETAWAY</h1>
 <p>Your city. Your cars. Your escape.</p>
-<p>Explore the city • Drive cars • Escape the police</p>
+<p>Explore • Drive • Escape the police</p>
 <button id="start">START GAME</button>
 <p id="loading">Loading 3D city...</p>
 </div>
@@ -53,7 +52,7 @@ button{border:0;border-radius:12px;background:#ffb300;color:#171717;font-weight:
 <button id="sell">SELL CAR</button>
 </div>
 
-<div id="controls">
+<div id="controls" class="controls">
 <div class="pad">
 <div></div><button data-key="up">▲</button><div></div>
 <button data-key="left">◀</button><button data-key="down">▼</button><button data-key="right">▶</button>
@@ -67,116 +66,171 @@ button{border:0;border-radius:12px;background:#ffb300;color:#171717;font-weight:
 </div>
 
 <script>
-(() => {
+(()=>{
 const canvas=document.getElementById("game");
-const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
-let scene,camera,player,car,police,money=0,inCar=false,started=false;
-let cars=[],keys={},speed=0,policeAlert=0;
+const engine=new BABYLON.Engine(canvas,true);
+let scene,camera,player,car,police;
+let cars=[],keys={},money=0,inCar=false,started=false;
+let speed=0,policeAlert=false;
+
 const el=id=>document.getElementById(id);
+
 function say(t){
  el("message").textContent=t;
  el("message").style.display="block";
  clearTimeout(say.timer);
  say.timer=setTimeout(()=>el("message").style.display="none",2200);
 }
-function mat(name,color){
+
+function material(name,color){
  const m=new BABYLON.StandardMaterial(name,scene);
  m.diffuseColor=BABYLON.Color3.FromHexString(color);
  return m;
 }
-function box(name,x,y,z,sx,sy,sz,material){
+
+function box(name,x,y,z,sx,sy,sz,mat){
  const m=BABYLON.MeshBuilder.CreateBox(name,{width:sx,height:sy,depth:sz},scene);
- m.position.set(x,y,z);m.material=material;return m;
+ m.position.set(x,y,z);
+ m.material=mat;
+ return m;
 }
+
 function makeCar(x,z,color,name){
  const root=new BABYLON.TransformNode(name,scene);
- const body=box(name+"body",0,0.65,0,2.1,0.65,4,mat(name+"paint",color));
+ const body=box(name+"body",0,.65,0,2.1,.65,4,material(name+"paint",color));
  body.parent=root;
- const cabin=box(name+"cabin",0,1.25,-0.25,1.55,0.75,1.9,mat(name+"glass","#263d50"));
+ const cabin=box(name+"cabin",0,1.25,-.25,1.55,.75,1.9,material(name+"glass","#263d50"));
  cabin.parent=root;
+
  for(const side of [-1,1]){
   for(const front of [-1,1]){
-   const wheel=BABYLON.MeshBuilder.CreateCylinder(name+"wheel",{diameter:0.75,height:0.28,tessellation:16},scene);
+   const wheel=BABYLON.MeshBuilder.CreateCylinder(name+"wheel",{diameter:.75,height:.28,tessellation:16},scene);
    wheel.rotation.z=Math.PI/2;
-   wheel.position.set(side*1.08,0.38,front*1.25);
-   wheel.material=mat(name+"rubber","#171717");wheel.parent=root;
+   wheel.position.set(side*1.08,.38,front*1.25);
+   wheel.material=material(name+"rubber","#171717");
+   wheel.parent=root;
   }
  }
  root.position.set(x,0,z);
  root.metadata={stolen:false};
- cars.push(root);return root;
+ cars.push(root);
+ return root;
 }
+
 function makePerson(){
  const root=new BABYLON.TransformNode("player",scene);
- const skin=mat("skin","#d7a078"),shirt=mat("shirt","#e6e8ed"),pants=mat("pants","#26364d"),shoe=mat("shoe","#151515");
- const torso=box("body",0,1.35,0,0.65,0.85,0.38,shirt);torso.parent=root;
- const head=BABYLON.MeshBuilder.CreateSphere("head",{diameter:0.48,segments:12},scene);
- head.position.y=2.05;head.material=skin;head.parent=root;
- for(let s of [-1,1]){
-  const leg=box("leg",s*.18,.55,0,.23,.75,.25,pants);leg.parent=root;
-  const foot=box("foot",s*.18,.15,.08,.25,.2,.4,shoe);foot.parent=root;
-  const arm=box("arm",s*.43,1.35,0,.2,.75,.22,skin);arm.rotation.z=s*.12;arm.parent=root;
+ const skin=material("skin","#d7a078");
+ const shirt=material("shirt","#e6e8ed");
+ const pants=material("pants","#26364d");
+ const shoe=material("shoe","#151515");
+
+ const torso=box("body",0,1.35,0,.65,.85,.38,shirt);
+ torso.parent=root;
+
+ const head=BABYLON.MeshBuilder.CreateSphere("head",{diameter:.48,segments:16},scene);
+ head.position.y=2.05;
+ head.material=skin;
+ head.parent=root;
+
+ for(const s of [-1,1]){
+  const leg=box("leg",s*.18,.55,0,.23,.75,.25,pants);
+  leg.parent=root;
+  const foot=box("foot",s*.18,.15,.08,.25,.2,.4,shoe);
+  foot.parent=root;
+  const arm=box("arm",s*.43,1.35,0,.2,.75,.22,skin);
+  arm.parent=root;
  }
- root.position.set(0,0,0);return root;
+ root.position.set(0,0,0);
+ return root;
 }
+
 function buildCity(){
- const ground=mat("ground","#52634a"),road=mat("road","#292d33"),line=mat("line","#e7dfc4");
+ const ground=material("ground","#52634a");
+ const road=material("road","#292d33");
+ const line=material("line","#e7dfc4");
+
  box("ground",0,-.3,0,220,.5,220,ground);
  box("mainroad",0,-.02,0,18,.12,210,road);
  box("crossroad",0,-.01,0,210,.12,18,road);
+
  for(let i=-90;i<=90;i+=10){
-  box("roadmark",0,.06,i,.25,.02,4,line);
-  box("roadmark",i,.06,0,4,.02,.25,line);
+  box("mark",0,.06,i,.25,.02,4,line);
+  box("mark",i,.06,0,4,.02,.25,line);
  }
+
  const colors=["#657b8e","#8b7566","#8b9298","#6e8178","#a18a73","#596c81"];
+
  for(let x=-85;x<=85;x+=17){
   for(let z=-85;z<=85;z+=17){
    if(Math.abs(x)<14||Math.abs(z)<14)continue;
-   const h=8+Math.random()*22,w=8+Math.random()*4;
-   const b=box("building",x,h/2,z,w,h,w,mat("buildingmat"+x+z,colors[Math.floor(Math.random()*colors.length)]));
-   const roof=box("roof",x,h+.1,z,w+.2,.25,w+.2,mat("roofmat"+x+z,"#343b45"));
+   const h=8+Math.random()*20;
+   const w=8+Math.random()*4;
+   box("building",x,h/2,z,w,h,w,
+    material("building"+x+z,colors[Math.floor(Math.random()*colors.length)]));
+   box("roof",x,h+.1,z,w+.2,.25,w+.2,material("roof"+x+z,"#343b45"));
+
    for(let yy=3;yy<h-1;yy+=3){
     for(let xx=-w/2+1;xx<w/2;xx+=2.5){
-     const win=box("window",x+xx,yy,z+w/2+.06,1.1,1.2,.08,mat("windowmat"+x+z+yy+xx,"#9bc6d1"));
+     box("window",x+xx,yy,z+w/2+.06,1.1,1.2,.08,
+      material("window"+x+z+yy+xx,"#9bc6d1"));
     }
    }
   }
  }
- const trunk=mat("trunk","#61432b"),leaves=mat("leaves","#28623b");
+
+ const trunk=material("trunk","#61432b");
+ const leaves=material("leaves","#28623b");
+
  for(let i=0;i<35;i++){
-  const x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;
+  const x=(Math.random()-.5)*180;
+  const z=(Math.random()-.5)*180;
   if(Math.abs(x)<13||Math.abs(z)<13)continue;
   const t=BABYLON.MeshBuilder.CreateCylinder("tree",{height:2,diameter:.45},scene);
-  t.position.set(x,1,z);t.material=trunk;
+  t.position.set(x,1,z);
+  t.material=trunk;
   const f=BABYLON.MeshBuilder.CreateSphere("leaves",{diameter:3.2},scene);
-  f.position.set(x,3,z);f.material=leaves;
+  f.position.set(x,3,z);
+  f.material=leaves;
  }
 }
+
 function createScene(){
  scene=new BABYLON.Scene(engine);
  scene.clearColor=new BABYLON.Color4(.48,.68,.82,1);
  scene.fogMode=BABYLON.Scene.FOGMODE_EXP;
  scene.fogDensity=.002;
  scene.fogColor=new BABYLON.Color3(.48,.68,.82);
+
  const light=new BABYLON.HemisphericLight("sun",new BABYLON.Vector3(0,1,0),scene);
  light.intensity=.9;
+
  const sun=new BABYLON.DirectionalLight("sunlight",new BABYLON.Vector3(-.5,-1,.3),scene);
- sun.position=new BABYLON.Vector3(30,60,-30);sun.intensity=.7;
+ sun.position=new BABYLON.Vector3(30,60,-30);
+ sun.intensity=.7;
+
  buildCity();
+
  player=makePerson();
  car=makeCar(5,8,"#c51d27","redcar");
  makeCar(-5,12,"#e5e5e5","whitecar");
  makeCar(8,-12,"#1767c5","bluecar");
  makeCar(-10,-8,"#d9a51b","yellowcar");
+
  police=makeCar(0,-35,"#202bdb","policecar");
  police.metadata.police=true;
+
  camera=new BABYLON.FollowCamera("camera",new BABYLON.Vector3(0,7,-12),scene);
- camera.radius=12;camera.heightOffset=5;camera.rotationOffset=180;
- camera.cameraAcceleration=.06;camera.maxCameraSpeed=10;
+ camera.radius=12;
+ camera.heightOffset=5;
+ camera.rotationOffset=180;
+ camera.cameraAcceleration=.06;
+ camera.maxCameraSpeed=10;
  camera.lockedTarget=player;
  scene.activeCamera=camera;
+
  return scene;
 }
+
 function nearestCar(){
  let best=null,dist=999;
  for(const c of cars){
@@ -186,68 +240,101 @@ function nearestCar(){
  }
  return best;
 }
+
 function enterCar(){
  if(inCar)return;
  const c=nearestCar();
  if(!c){say("Move closer to a car!");return;}
- car=c;inCar=true;player.setEnabled(false);
+ car=c;
+ inCar=true;
+ player.setEnabled(false);
  camera.lockedTarget=car;
  el("mode").textContent="🚗 DRIVING";
- el("enter").style.display="none";el("exit").style.display="block";
+ el("enter").style.display="none";
+ el("exit").style.display="block";
  car.metadata.stolen=true;
- policeAlert=1;
+ policeAlert=true;
  say("Car taken! Escape the police!");
 }
+
 function exitCar(){
  if(!inCar)return;
- inCar=false;speed=0;
+ inCar=false;
+ speed=0;
  player.position.copyFrom(car.position);
  player.position.x+=3;
  player.setEnabled(true);
  camera.lockedTarget=player;
  el("mode").textContent="🚶 ON FOOT";
- el("enter").style.display="block";el("exit").style.display="none";
+ el("enter").style.display="block";
+ el("exit").style.display="none";
  say("You left the car.");
 }
+
 function sellCar(){
- if(!inCar||!car.metadata.stolen){say("Take a car first!");return;}
+ if(!inCar||!car.metadata.stolen){
+  say("Take a car first!");
+  return;
+ }
  money+=500;
  el("money").textContent=money;
- say("Car sold! You earned $500.");
+ say("Car sold! You earned $500!");
  car.position.set(1000,0,1000);
- inCar=false;speed=0;player.setEnabled(true);
+ car.metadata.stolen=false;
+ inCar=false;
+ speed=0;
+ player.setEnabled(true);
  player.position.set(0,0,0);
  camera.lockedTarget=player;
  el("mode").textContent="🚶 ON FOOT";
- el("enter").style.display="block";el("exit").style.display="none";
+ el("enter").style.display="block";
+ el("exit").style.display="none";
 }
+
 function update(){
  if(!started)return;
- const target=inCar?car:player;
+
  if(!inCar){
   let dx=0,dz=0;
-  if(keys.up)dz+=1;if(keys.down)dz-=1;
-  if(keys.left)dx-=1;if(keys.right)dx+=1;
-  if(dx||dz){
-   const len=Math.hypot(dx,dz);dx/=len;dz/=len;
-   player.position.x+=dx*.13;
-   player.position.z-=dz*.13;
-   player.rotation.y=Math.atan2(dx,dz);
+  if(keys.left)dx-=1;
+  if(keys.right)dx+=1;
+  if(keys.up)dz+=1;
+  if(keys.down)dz-=1;
+
+  if(dx!==0||dz!==0){
+   const len=Math.hypot(dx,dz);
+   dx/=len;dz/=len;
+
+   // Movement is relative to the camera view.
+   const angle=camera.rotation.y;
+   const moveX=dx*Math.cos(angle)+dz*Math.sin(angle);
+   const moveZ=-dx*Math.sin(angle)+dz*Math.cos(angle);
+
+   player.position.x+=moveX*.13;
+   player.position.z+=moveZ*.13;
+
+   player.rotation.y=Math.atan2(moveX,moveZ);
   }
  }else{
   if(keys.accelerate)speed=Math.min(speed+.012,.38);
   else if(keys.reverse)speed=Math.max(speed-.012,-.2);
   else speed*=.985;
+
   if(keys.handbrake)speed*=.85;
-  if(keys.left)car.rotation.y-=.035*(Math.abs(speed)*4+.2);
-  if(keys.right)car.rotation.y+=.035*(Math.abs(speed)*4+.2);
+  if(keys.brake)speed*=.92;
+
+  if(keys.left)car.rotation.y-=.035;
+  if(keys.right)car.rotation.y+=.035;
+
   car.position.x+=Math.sin(car.rotation.y)*speed;
   car.position.z+=Math.cos(car.rotation.y)*speed;
  }
- if(policeAlert>0){
-  const destination=inCar?car:player;
-  const direction=destination.position.subtract(police.position);
+
+ if(policeAlert){
+  const target=inCar?car:player;
+  const direction=target.position.subtract(police.position);
   const distance=direction.length();
+
   if(distance>5){
    direction.normalize();
    police.position.x+=direction.x*.045;
@@ -255,12 +342,16 @@ function update(){
    police.rotation.y=Math.atan2(direction.x,direction.z);
   }else{
    say("Police caught you! Escape!");
-   policeAlert=0;speed=0;
+   policeAlert=false;
+   speed=0;
   }
  }
 }
+
 createScene();
+
 el("loading").textContent="3D city ready!";
+
 el("start").addEventListener("click",()=>{
  started=true;
  el("startScreen").style.display="none";
@@ -269,20 +360,34 @@ el("start").addEventListener("click",()=>{
  el("actions").style.display="flex";
  say("Welcome! Explore the city.");
 });
+
 document.querySelectorAll("[data-key]").forEach(btn=>{
  const k=btn.dataset.key;
- btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});
- ["pointerup","pointercancel","pointerleave"].forEach(evt=>
-  btn.addEventListener(evt,e=>{e.preventDefault();keys[k]=false;})
- );
+ btn.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  keys[k]=true;
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(evt=>{
+  btn.addEventListener(evt,e=>{
+   e.preventDefault();
+   keys[k]=false;
+  });
+ });
 });
+
 el("enter").onclick=enterCar;
 el("exit").onclick=exitCar;
 el("sell").onclick=sellCar;
+
 engine.runRenderLoop(()=>{
- if(scene){update();scene.render();}
+ if(scene){
+  update();
+  scene.render();
+ }
 });
+
 window.addEventListener("resize",()=>engine.resize());
+
 })();
 </script>
 </body>
