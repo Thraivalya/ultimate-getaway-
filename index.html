@@ -495,7 +495,9 @@ policeCar.position.z=THREE.MathUtils.damp(
  2,
  step
 );
-
+// Keep police car stable
+policeCar.position.y=0;
+policeCar.rotation.z=0;
 policeCar.rotation.y=car.rotation.y;
 policeCar.rotation.z=car.rotation.z*.7;
  // Camera follows car
