@@ -477,8 +477,7 @@ function update(dt){
   if(obj.position.z>15)obj.position.z-=280;
  });
 
- // Police follows behind the player
- // SMART POLICE PURSUIT
+ 
 const policeTargetX=car.position.x;
 const policeTargetZ=6;
 
@@ -500,6 +499,28 @@ policeCar.position.y=0;
 policeCar.rotation.z=0;
 policeCar.rotation.y=car.rotation.y;
 policeCar.rotation.z=car.rotation.z*.7;
+ // SMOOTH POLICE PURSUIT
+const policeTargetX = car.position.x;
+const policeTargetZ = 6;
+
+policeCar.position.x = THREE.MathUtils.damp(
+  policeCar.position.x,
+  policeTargetX,
+  2.5,
+  step
+);
+
+policeCar.position.z = THREE.MathUtils.damp(
+  policeCar.position.z,
+  policeTargetZ,
+  2,
+  step
+);
+
+policeCar.position.y = 0;
+policeCar.rotation.x = 0;
+policeCar.rotation.z = 0;
+policeCar.rotation.y = Math.PI;
  // Camera follows car
  const targetCameraX=car.position.x*.48;
  camera.position.x=THREE.MathUtils.damp(
