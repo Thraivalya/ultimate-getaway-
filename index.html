@@ -497,8 +497,22 @@ el.addEventListener('pointerup',end);
 el.addEventListener('pointercancel',end);
 el.addEventListener('lostpointercapture',end);
 }
-hold('run',()=>run=true,()=>run=false);
+const runButton = document.getElementById('run');
 
+runButton.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    run = true;
+    runButton.style.background = '#16a05d';
+});
+
+function stopRunning() {
+    run = false;
+    runButton.style.background = '#235d9c';
+}
+
+runButton.addEventListener('pointerup', stopRunning);
+runButton.addEventListener('pointercancel', stopRunning);
+runButton.addEventListener('lostpointercapture', stopRunning);
 // ================= DRIVING CONTROLS =================
 
 hold('gas',()=>gas=true,()=>gas=false);
