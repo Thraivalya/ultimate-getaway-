@@ -257,7 +257,7 @@ function animate(){
    car.position.x,-7,7
   );
 
-  const move=speed*.08;
+  const move = Math.max(speed * 0.08, 0.15);
 
   distance+=move;
   money+=move*.02;
