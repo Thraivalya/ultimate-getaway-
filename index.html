@@ -269,6 +269,7 @@ function animate(){
   money+=move*.02;
 
   // ROAD MOVEMENT
+  car.position.z -= move;
   roadLines.forEach(line=>{
    line.position.z+=move;
    if(line.position.z>15)line.position.z=-390;
