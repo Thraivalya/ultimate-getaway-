@@ -1,825 +1,289 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>The Ultimate Getaway</title>
+<script src="https://cdn.babylonjs.com/babylon.js"></script>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080e18;color:white;font-family:Arial}
-canvas{display:block;position:fixed;inset:0;z-index:0}
-#hud{position:fixed;top:10px;left:10px;z-index:5;background:#101a25dd;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.7}
-#message{position:fixed;top:100px;left:50%;transform:translateX(-50%);z-index:6;background:#111d;color:#fff;padding:9px 16px;border-radius:10px;display:none}
-#startScreen{position:fixed;inset:0;z-index:10;background:linear-gradient(#07111bd9,#07111bf2);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
-.panel{max-width:420px;background:#142333eF;border:1px solid #52677c;border-radius:20px;padding:25px}
-h1{font-size:30px;margin:0 0 8px;color:#ffbd55}
-input{padding:13px;border-radius:9px;border:0;width:100%;font-size:16px;margin:12px 0}
-button{border:0;border-radius:10px;background:#ffae36;color:#171717;font-weight:bold;padding:12px 15px;font-size:14px;touch-action:none}
-#startBtn{width:100%;font-size:17px;padding:15px}
-#controls{position:fixed;inset:0;z-index:5;pointer-events:none}
-.pad{position:absolute;bottom:20px;display:grid;gap:7px;pointer-events:auto}
-#walkPad{left:15px;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px}
-#walkPad button{padding:0;font-size:20px;background:#d9e5efdd}
-#walkUp{grid-column:2}
-#walkLeft{grid-column:1;grid-row:2}
-#walkDown{grid-column:2;grid-row:2}
-#walkRight{grid-column:3;grid-row:2}
-#runBtn{grid-column:1/4;background:#ffb52e}
-#drivePad{right:15px;grid-template-columns:58px 58px;grid-template-rows:48px 48px 48px}
-#drivePad button{padding:0;background:#ffbd55dd}
-#steerLeft{grid-column:1;grid-row:1}
-#steerRight{grid-column:2;grid-row:1}
-#reverseBtn{grid-column:1;grid-row:2}
-#brakeBtn{grid-column:2;grid-row:2;background:#ed6565}
-#gasBtn{grid-column:1/3;grid-row:3;background:#5be39a}
-#actions{position:absolute;right:15px;top:105px;display:grid;gap:7px;pointer-events:auto}
-#actions button{padding:9px 12px;font-size:12px;background:#dce8f2}
-#nitroBtn{background:#64d9ff!important}
-@media(max-height:500px){
- .pad{bottom:7px}
- #walkPad{left:7px}
- #drivePad{right:7px}
- #actions{top:75px}
- #hud{top:5px;left:5px;padding:6px 9px}
-}
- <head>
-
-  <!-- Your existing head code stays here -->
-
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-    }
-  }
-  </script>
-
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Arial;color:white}
+#game{width:100%;height:100%;display:block;touch-action:none}
+#startScreen{position:absolute;inset:0;background:linear-gradient(#07111ddd,#101820ee);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:5}
+h1{font-size:clamp(28px,7vw,48px);color:#ffca28;text-shadow:0 3px 15px #000;margin:10px}
+#startScreen p{color:#ddd}
+button{border:0;border-radius:12px;background:#ffb300;color:#171717;font-weight:bold;padding:13px 18px;font-size:16px;touch-action:none}
+#start{font-size:20px;padding:16px 35px;margin-top:20px}
+#hud{position:absolute;top:10px;left:10px;right:10px;display:none;justify-content:space-between;pointer-events:none;z-index:2}
+.panel{background:#07111dcc;padding:10px 13px;border-radius:10px;font-weight:bold}
+#controls{position:absolute;bottom:12px;left:10px;right:10px;display:none;justify-content:space-between;align-items:end;z-index:3;pointer-events:none}
+.pad,.drive{display:grid;gap:6px;pointer-events:auto}
+.pad{grid-template-columns:repeat(3,55px);grid-template-rows:repeat(2,52px)}
+.drive{grid-template-columns:repeat(2,68px)}
+.controls button{background:#172b42dd;color:white;border:1px solid #91a9c5;font-size:14px;padding:8px}
+.pad button{font-size:20px}
+#actions{position:absolute;right:10px;bottom:145px;display:none;flex-direction:column;gap:8px;z-index:4}
+#actions button{background:#e4a000;color:#111;padding:10px;font-size:13px}
+#message{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:#07111ddd;padding:8px 14px;border-radius:10px;display:none;z-index:4;text-align:center;white-space:nowrap}
+@media(max-width:380px){.pad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,45px)}.drive{grid-template-columns:repeat(2,58px)}button{font-size:13px}}
+</style>
 </head>
 <body>
-
-<div id="hud">
- <b>THE ULTIMATE GETAWAY</b><br>
- Player: <span id="playerName">Outlaw</span><br>
- Money: $<span id="money">0</span><br>
- Vehicle: <span id="vehicle">On foot</span><br>
- Wanted: <span id="wanted">0</span>
-</div>
-<div id="message"></div>
+<canvas id="game"></canvas>
 
 <div id="startScreen">
- <div class="panel">
-  <h1>THE ULTIMATE GETAWAY</h1>
-  <p>Your city. Your cars. Your escape.</p>
-  <input id="nameInput" maxlength="16" placeholder="Enter your player name">
-  <button id="startBtn">START GAME</button>
-  <p style="font-size:12px;color:#c4d1df">Explore the city • Find cars • Escape the police</p>
- </div>
+<h1>THE ULTIMATE GETAWAY</h1>
+<p>Your city. Your cars. Your escape.</p>
+<p>Explore the city • Drive cars • Escape the police</p>
+<button id="start">START GAME</button>
+<p id="loading">Loading 3D city...</p>
+</div>
+
+<div id="hud">
+<div class="panel">💰 $<span id="money">0</span></div>
+<div class="panel" id="mode">🚶 ON FOOT</div>
+</div>
+
+<div id="message"></div>
+
+<div id="actions">
+<button id="enter">ENTER CAR</button>
+<button id="exit" style="display:none">EXIT CAR</button>
+<button id="sell">SELL CAR</button>
 </div>
 
 <div id="controls">
- <div class="pad" id="walkPad">
-  <button id="walkUp">▲</button>
-  <button id="walkLeft">◀</button>
-  <button id="walkDown">▼</button>
-  <button id="walkRight">▶</button>
-  <button id="runBtn">RUN</button>
- </div>
- <div class="pad" id="drivePad">
-  <button id="steerLeft">◀</button>
-  <button id="steerRight">▶</button>
-  <button id="reverseBtn">R</button>
-  <button id="brakeBtn">BRAKE</button>
-  <button id="gasBtn">ACCELERATOR</button>
- </div>
- <div id="actions">
-  <button id="enterBtn">ENTER / STEAL</button>
-  <button id="exitBtn">EXIT CAR</button>
-  <button id="sellBtn">SELL CAR</button>
-  <button id="nitroBtn">NITRO</button>
- </div>
+<div class="pad">
+<div></div><button data-key="up">▲</button><div></div>
+<button data-key="left">◀</button><button data-key="down">▼</button><button data-key="right">▶</button>
+</div>
+<div class="drive">
+<button data-key="accelerate">ACCEL</button>
+<button data-key="brake">BRAKE</button>
+<button data-key="reverse">REVERSE</button>
+<button data-key="handbrake">STOP</button>
+</div>
 </div>
 
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-</script>
-<script type="module">
-import * as THREE from 'three';
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x91b6d0);
-scene.fog = new THREE.Fog(0x91b6d0,100,420);
-
-const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,900);
-camera.position.set(0,7,13);
-
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xdceeff,0x53604a,2));
-const sunlight = new THREE.DirectionalLight(0xffffff,2.2);
-sunlight.position.set(-70,110,50);
-sunlight.castShadow = true;
-sunlight.shadow.mapSize.set(1024,1024);
-scene.add(sunlight);
-
-const clock = new THREE.Clock();
-const keys = {};
-const cars = [];
-const police = [];
-let character, playerCar = null;
-let onFoot = true;
-let speed = 0;
-let playerAngle = 0;
-let money = 0;
-let wanted = 0;
-let gameStarted = false;
-let playerName = "Outlaw";
-let messageTimer = 0;
-
-const $ = id => document.getElementById(id);
-
-function showMessage(text){
- $('message').textContent = text;
- $('message').style.display = 'block';
- messageTimer = 2.5;
+<script>
+(() => {
+const canvas=document.getElementById("game");
+const engine=new BABYLON.Engine(canvas,true,{preserveDrawingBuffer:true,stencil:true});
+let scene,camera,player,car,police,money=0,inCar=false,started=false;
+let cars=[],keys={},speed=0,policeAlert=0;
+const el=id=>document.getElementById(id);
+function say(t){
+ el("message").textContent=t;
+ el("message").style.display="block";
+ clearTimeout(say.timer);
+ say.timer=setTimeout(()=>el("message").style.display="none",2200);
 }
-function updateHUD(){
- $('playerName').textContent = playerName;
- $('money').textContent = money;
- $('vehicle').textContent = onFoot ? 'On foot' : 'Sports car';
- $('wanted').textContent = '★'.repeat(wanted) || 'None';
+function mat(name,color){
+ const m=new BABYLON.StandardMaterial(name,scene);
+ m.diffuseColor=BABYLON.Color3.FromHexString(color);
+ return m;
 }
-
-const ground = new THREE.Mesh(
- new THREE.PlaneGeometry(900,900),
- new THREE.MeshStandardMaterial({color:0x66845b,roughness:1})
-);
-ground.rotation.x = -Math.PI/2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-function makeRoad(x,z,w,d){
- const road = new THREE.Mesh(
-  new THREE.PlaneGeometry(w,d),
-  new THREE.MeshStandardMaterial({color:0x30363c,roughness:1})
- );
- road.rotation.x = -Math.PI/2;
- road.position.set(x,0.035,z);
- road.receiveShadow = true;
- scene.add(road);
+function box(name,x,y,z,sx,sy,sz,material){
+ const m=BABYLON.MeshBuilder.CreateBox(name,{width:sx,height:sy,depth:sz},scene);
+ m.position.set(x,y,z);m.material=material;return m;
 }
-makeRoad(0,0,24,850);
-makeRoad(0,0,850,24);
-makeRoad(-110,0,16,850);
-makeRoad(110,0,16,850);
-makeRoad(0,-110,850,16);
-makeRoad(0,110,850,16);
-
-const lineMat = new THREE.MeshBasicMaterial({color:0xf2d88a});
-for(let z=-400;z<400;z+=16){
- const line = new THREE.Mesh(new THREE.BoxGeometry(.22,.045,7),lineMat);
- line.position.set(0,.07,z);
- scene.add(line);
-}
-for(let x=-400;x<400;x+=16){
- const line = new THREE.Mesh(new THREE.BoxGeometry(7,.045,.22),lineMat);
- line.position.set(x,.07,0);
- scene.add(line);
-}
-
-function makeBuilding(x,z,w,h,d,color){
- const building = new THREE.Group();
- const body = new THREE.Mesh(
-  new THREE.BoxGeometry(w,h,d),
-  new THREE.MeshStandardMaterial({color,roughness:.85})
- );
- body.position.y=h/2;
- body.castShadow=true;
- body.receiveShadow=true;
- building.add(body);
- const windowMat = new THREE.MeshStandardMaterial({
-  color:0x9bc5d8,metalness:.25,roughness:.3
- });
- for(let y=3;y<h-1;y+=5){
-  for(let px=-w/2+2;px<w/2-1;px+=4){
-   const win = new THREE.Mesh(new THREE.BoxGeometry(1.5,2,.08),windowMat);
-   win.position.set(px,y,d/2+.05);
-   building.add(win);
-   const win2=win.clone();
-   win2.position.z=-d/2-.05;
-   building.add(win2);
-  }
- }
- building.position.set(x,0,z);
- scene.add(building);
-}
-const buildingColors=[0x87939d,0x9a897c,0x6d8290,0xb1a18d,0x727b83];
-for(let x=-380;x<=380;x+=45){
- for(let z=-380;z<=380;z+=45){
-  if(Math.abs(x)<32||Math.abs(z)<32||
-     Math.abs(x-110)<25||Math.abs(x+110)<25||
-     Math.abs(z-110)<25||Math.abs(z+110)<25) continue;
-  const w=18+Math.random()*12;
-  const d=18+Math.random()*12;
-  const h=18+Math.random()*65;
-  makeBuilding(x+(Math.random()-.5)*8,z+(Math.random()-.5)*8,
-   w,h,d,buildingColors[Math.floor(Math.random()*buildingColors.length)]);
- }
-}
-
-function makeTree(x,z){
- const tree=new THREE.Group();
- const trunk=new THREE.Mesh(
-  new THREE.CylinderGeometry(.35,.5,4,7),
-  new THREE.MeshStandardMaterial({color:0x68462c})
- );
- trunk.position.y=2;
- trunk.castShadow=true;
- tree.add(trunk);
- const leaves=new THREE.Mesh(
-  new THREE.SphereGeometry(2.4,8,7),
-  new THREE.MeshStandardMaterial({color:0x28643a,roughness:1})
- );
- leaves.position.y=5;
- leaves.castShadow=true;
- tree.add(leaves);
- tree.position.set(x,0,z);
- scene.add(tree);
-}
-for(let i=0;i<100;i++){
- const x=(Math.random()-.5)*760;
- const z=(Math.random()-.5)*760;
- if(Math.abs(x)<19||Math.abs(z)<19) continue;
- makeTree(x,z);
-}
- 
-// ===== PART 2: PLAYER, CARS AND GAME LOGIC =====
-
-function makePerson(){
- const person = new THREE.Group();
-
- const skin = new THREE.MeshStandardMaterial({color:0xd9a078});
- const shirt = new THREE.MeshStandardMaterial({color:0x202c45});
- const pants = new THREE.MeshStandardMaterial({color:0x171b24});
- const shoes = new THREE.MeshStandardMaterial({color:0x111111});
-
- function part(geo,mat,x,y,z){
-  const m=new THREE.Mesh(geo,mat);
-  m.position.set(x,y,z);
-  m.castShadow=true;
-  person.add(m);
-  return m;
- }
-
- part(new THREE.CylinderGeometry(.28,.35,.9,12),shirt,0,1.35,0);
- part(new THREE.SphereGeometry(.27,16,16),skin,0,2.05,0);
- part(new THREE.CylinderGeometry(.11,.12,.8,10),pants,-.16,.5,0);
- part(new THREE.CylinderGeometry(.11,.12,.8,10),pants,.16,.5,0);
- part(new THREE.BoxGeometry(.22,.13,.38),shoes,-.16,.08,.08);
- part(new THREE.BoxGeometry(.22,.13,.38),shoes,.16,.08,.08);
- part(new THREE.CylinderGeometry(.10,.10,.75,10),shirt,-.38,1.35,0);
- part(new THREE.CylinderGeometry(.10,.10,.75,10),shirt,.38,1.35,0);
-
- person.position.set(0,0,5);
- scene.add(person);
- return person;
-}
-
-character=makePerson();
-
-function makeCar(x,z,color){
- const car=new THREE.Group();
-
- const paint=new THREE.MeshStandardMaterial({
-  color,metalness:.75,roughness:.25
- });
- const glass=new THREE.MeshStandardMaterial({
-  color:0x172b3c,metalness:.5,roughness:.15
- });
- const black=new THREE.MeshStandardMaterial({color:0x111111});
-
- const body=new THREE.Mesh(
-  new THREE.BoxGeometry(2.2,.65,4.3),paint
- );
- body.position.y=.85;
- body.castShadow=true;
- car.add(body);
-
- const cabin=new THREE.Mesh(
-  new THREE.BoxGeometry(1.7,.85,2.1),glass
- );
- cabin.position.set(0,1.48,-.25);
- cabin.castShadow=true;
- car.add(cabin);
-
- for(const xw of [-1,1]){
-  for(const zw of [-1.35,1.35]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.42,.42,.25,20),
-    black
-   );
+function makeCar(x,z,color,name){
+ const root=new BABYLON.TransformNode(name,scene);
+ const body=box(name+"body",0,0.65,0,2.1,0.65,4,mat(name+"paint",color));
+ body.parent=root;
+ const cabin=box(name+"cabin",0,1.25,-0.25,1.55,0.75,1.9,mat(name+"glass","#263d50"));
+ cabin.parent=root;
+ for(const side of [-1,1]){
+  for(const front of [-1,1]){
+   const wheel=BABYLON.MeshBuilder.CreateCylinder(name+"wheel",{diameter:0.75,height:0.28,tessellation:16},scene);
    wheel.rotation.z=Math.PI/2;
-   wheel.position.set(xw,.43,zw);
-   wheel.castShadow=true;
-   car.add(wheel);
+   wheel.position.set(side*1.08,0.38,front*1.25);
+   wheel.material=mat(name+"rubber","#171717");wheel.parent=root;
   }
  }
-
- const lights=new THREE.MeshStandardMaterial({
-  color:0xffffff,emissive:0x555555
- });
- for(const xw of [-.7,.7]){
-  const lamp=new THREE.Mesh(
-   new THREE.BoxGeometry(.4,.2,.08),lights
-  );
-  lamp.position.set(xw,.95,2.17);
-  car.add(lamp);
+ root.position.set(x,0,z);
+ root.metadata={stolen:false};
+ cars.push(root);return root;
+}
+function makePerson(){
+ const root=new BABYLON.TransformNode("player",scene);
+ const skin=mat("skin","#d7a078"),shirt=mat("shirt","#e6e8ed"),pants=mat("pants","#26364d"),shoe=mat("shoe","#151515");
+ const torso=box("body",0,1.35,0,0.65,0.85,0.38,shirt);torso.parent=root;
+ const head=BABYLON.MeshBuilder.CreateSphere("head",{diameter:0.48,segments:12},scene);
+ head.position.y=2.05;head.material=skin;head.parent=root;
+ for(let s of [-1,1]){
+  const leg=box("leg",s*.18,.55,0,.23,.75,.25,pants);leg.parent=root;
+  const foot=box("foot",s*.18,.15,.08,.25,.2,.4,shoe);foot.parent=root;
+  const arm=box("arm",s*.43,1.35,0,.2,.75,.22,skin);arm.rotation.z=s*.12;arm.parent=root;
  }
-
- car.position.set(x,0,z);
- car.userData.speed=0;
- car.userData.angle=0;
- car.userData.stolen=false;
- scene.add(car);
- cars.push(car);
- return car;
+ root.position.set(0,0,0);return root;
 }
-
-// Parked vehicles around the city
-const colors=[0xe52335,0x1679d1,0xe8e8e8,0x222222,0xe5ad25,0x20a080];
-
-for(let i=0;i<22;i++){
- const x=(Math.random()-.5)*260;
- const z=(Math.random()-.5)*260;
- if(Math.abs(x)<30 && Math.abs(z)<30) continue;
- makeCar(x,z,colors[i%colors.length]);
-}
-
-// Police vehicles
-function makePolice(x,z){
- const p=makeCar(x,z,0xeeeeee);
- p.userData.police=true;
- police.push(p);
-
- const red=new THREE.MeshStandardMaterial({
-  color:0xff1111,emissive:0xaa0000
- });
- const blue=new THREE.MeshStandardMaterial({
-  color:0x1155ff,emissive:0x0000aa
- });
-
- const r=new THREE.Mesh(new THREE.BoxGeometry(.65,.15,.3),red);
- r.position.set(-.4,1.95,0);
- p.add(r);
-
- const b=new THREE.Mesh(new THREE.BoxGeometry(.65,.15,.3),blue);
- b.position.set(.4,1.95,0);
- p.add(b);
- return p;
-}
-
-for(let i=0;i<3;i++){
- makePolice(45+i*12,-55);
-}
-
-// Controls
-const input={
- forward:false,back:false,left:false,right:false,
- run:false,gas:false,brake:false,reverse:false,nitro:false
-};
-
-function hold(id,key){
- const el=$(id);
- el.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  input[key]=true;
-  el.setPointerCapture(e.pointerId);
- });
- const release=()=>{
-  input[key]=false;
- };
- el.addEventListener('pointerup',release);
- el.addEventListener('pointercancel',release);
- el.addEventListener('lostpointercapture',release);
-}
-
-hold('walkUp','forward');
-hold('walkDown','back');
-hold('walkLeft','left');
-hold('walkRight','right');
-hold('runBtn','run');
-
-hold('gasBtn','gas');
-hold('brakeBtn','brake');
-hold('reverseBtn','reverse');
-hold('steerLeft','left');
-hold('steerRight','right');
-hold('nitroBtn','nitro');
-
-window.addEventListener('keydown',e=>{
- if(e.code==='KeyW'||e.code==='ArrowUp')input.forward=true;
- if(e.code==='KeyS'||e.code==='ArrowDown')input.back=true;
- if(e.code==='KeyA'||e.code==='ArrowLeft')input.left=true;
- if(e.code==='KeyD'||e.code==='ArrowRight')input.right=true;
- if(e.code==='ShiftLeft')input.run=true;
-});
-
-window.addEventListener('keyup',e=>{
- if(e.code==='KeyW'||e.code==='ArrowUp')input.forward=false;
- if(e.code==='KeyS'||e.code==='ArrowDown')input.back=false;
- if(e.code==='KeyA'||e.code==='ArrowLeft')input.left=false;
- if(e.code==='KeyD'||e.code==='ArrowRight')input.right=false;
- if(e.code==='ShiftLeft')input.run=false;
-});
-
-// Start game
-$('startBtn').addEventListener('click',()=>{
- playerName=$('nameInput').value.trim()||'Outlaw';
- $('startScreen').style.display='none';
- gameStarted=true;
- updateHUD();
- showMessage('Welcome '+playerName+'! Explore the city!');
-});
-
-// Enter or steal nearest car
-$('enterBtn').addEventListener('click',()=>{
- if(!gameStarted||!onFoot)return;
-
- let nearest=null;
- let distance=8;
-
- cars.forEach(car=>{
-  if(car.userData.police)return;
-  const d=character.position.distanceTo(car.position);
-  if(d<distance){
-   distance=d;
-   nearest=car;
-  }
- });
-
- if(nearest){
-  playerCar=nearest;
-  onFoot=false;
-  nearest.userData.stolen=true;
-  speed=0;
-  wanted=Math.min(5,wanted+1);
-  character.visible=false;
-  showMessage('Car stolen! Escape the police!');
-  updateHUD();
- }else{
-  showMessage('Move closer to a car!');
+function buildCity(){
+ const ground=mat("ground","#52634a"),road=mat("road","#292d33"),line=mat("line","#e7dfc4");
+ box("ground",0,-.3,0,220,.5,220,ground);
+ box("mainroad",0,-.02,0,18,.12,210,road);
+ box("crossroad",0,-.01,0,210,.12,18,road);
+ for(let i=-90;i<=90;i+=10){
+  box("roadmark",0,.06,i,.25,.02,4,line);
+  box("roadmark",i,.06,0,4,.02,.25,line);
  }
-});
-
-// Exit vehicle
-$('exitBtn').addEventListener('click',()=>{
- if(!gameStarted||onFoot)return;
- onFoot=true;
- character.visible=true;
- character.position.set(
-  playerCar.position.x+3,
-  0,
-  playerCar.position.z
- );
- playerCar=null;
- speed=0;
- updateHUD();
- showMessage('You left the car!');
-});
-
-// Sell stolen vehicle
-$('sellBtn').addEventListener('click',()=>{
- if(!gameStarted||onFoot||!playerCar)return;
-
- if(playerCar.userData.stolen){
-  money+=500;
-  scene.remove(playerCar);
-  cars.splice(cars.indexOf(playerCar),1);
-  playerCar=null;
-  onFoot=true;
-  character.visible=true;
-  speed=0;
-  wanted=Math.max(0,wanted-1);
-  updateHUD();
-  showMessage('Car sold! +$500');
- }else{
-  showMessage('Steal a car before selling!');
- }
-});
-
-// Player movement and driving
-function updatePlayer(dt){
- if(onFoot){
-  const movement=new THREE.Vector3();
-  if(input.forward)movement.z-=1;
-  if(input.back)movement.z+=1;
-  if(input.left)movement.x-=1;
-  if(input.right)movement.x+=1;
-
-  if(movement.length()>0){
-   movement.normalize();
-   const velocity=input.run?12:6;
-   character.position.addScaledVector(movement,velocity*dt);
-   character.rotation.y=Math.atan2(movement.x,movement.z);
-  }
- }else if(playerCar){
-  if(input.gas)speed+=35*dt;
-  else speed-=10*dt;
-
-  if(input.brake)speed-=45*dt;
-  if(input.reverse)speed-=20*dt;
-  if(input.nitro&&input.gas)speed+=35*dt;
-
-  speed=THREE.MathUtils.clamp(speed,-18,65);
-
-  if(input.left)playerCar.rotation.y+=1.8*dt;
-  if(input.right)playerCar.rotation.y-=1.8*dt;
-
-  playerCar.translateZ(speed*dt);
- }
-}
-
-// Police chase
-function updatePolice(dt){
- if(wanted<=0)return;
-
- police.forEach(p=>{
-  const target=onFoot?character:playerCar;
-  if(!target)return;
-
-  const dx=target.position.x-p.position.x;
-  const dz=target.position.z-p.position.z;
-  const distance=Math.sqrt(dx*dx+dz*dz);
-
-  if(distance>5){
-   p.rotation.y=Math.atan2(dx,dz);
-   p.translateZ(12*dt);
-  }
- });
-}
-
-// Camera
-function updateCamera(dt){
- const target=onFoot?character:playerCar;
- if(!target)return;
-
- const offset=new THREE.Vector3(0,6,10);
- offset.applyAxisAngle(new THREE.Vector3(0,1,0),target.rotation.y);
-
- const desired=target.position.clone().add(offset);
- camera.position.lerp(desired,Math.min(1,dt*5));
-
- const look=target.position.clone();
- look.y+=1.5;
- camera.lookAt(look);
-}
-
-// Main animation
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.05);
-
- if(gameStarted){
-  updatePlayer(dt);
-  updatePolice(dt);
-
-  if(messageTimer>0){
-   messageTimer-=dt;
-   if(messageTimer<=0)$('message').style.display='none';
-  }
-
-  updateCamera(dt);
- }
-
- renderer.render(scene,camera);
-}
-
-window.addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
-});
-
-updateHUD();
-animate();
- 
-// ===== PART 3: CITY UPGRADE =====
-
-// Better rendering and lighting
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
-
-sunlight.intensity = 2.5;
-scene.fog = new THREE.Fog(0x91b6d0, 130, 500);
-
-// Roadside streetlights
-function makeStreetLight(x,z){
- const group=new THREE.Group();
-
- const pole=new THREE.Mesh(
-  new THREE.CylinderGeometry(.12,.18,9,8),
-  new THREE.MeshStandardMaterial({color:0x333a42,metalness:.7})
- );
- pole.position.y=4.5;
- group.add(pole);
-
- const arm=new THREE.Mesh(
-  new THREE.BoxGeometry(2,.12,.12),
-  new THREE.MeshStandardMaterial({color:0x333a42})
- );
- arm.position.set(.8,8.7,0);
- group.add(arm);
-
- const bulb=new THREE.Mesh(
-  new THREE.SphereGeometry(.3,12,12),
-  new THREE.MeshStandardMaterial({
-   color:0xffe7a0,
-   emissive:0xffc45c,
-   emissiveIntensity:1.5
-  })
- );
- bulb.position.set(1.7,8.6,0);
- group.add(bulb);
-
- group.position.set(x,0,z);
- scene.add(group);
-}
-
-for(let z=-350;z<=350;z+=45){
- makeStreetLight(15,z);
- makeStreetLight(-15,z);
-}
-for(let x=-350;x<=350;x+=45){
- makeStreetLight(x,15);
- makeStreetLight(x,-15);
-}
-
-// Moving civilian traffic
-const traffic=[];
-
-for(let i=0;i<8;i++){
- const car=makeCar(
-  (Math.random()-.5)*500,
-  18,
-  colors[i%colors.length]
- );
- car.userData.traffic=true;
- car.userData.direction=i%2===0?1:-1;
- car.userData.stolen=false;
- traffic.push(car);
-}
-
-function updateTraffic(dt){
- traffic.forEach(car=>{
-  car.position.x+=car.userData.direction*12*dt;
-
-  if(car.position.x>420)car.position.x=-420;
-  if(car.position.x<-420)car.position.x=420;
-
-  car.rotation.y=car.userData.direction>0?Math.PI/2:-Math.PI/2;
- });
-}
-
-// Police siren flashing
-let sirenTime=0;
-
-function updateSirens(dt){
- sirenTime+=dt;
-
- police.forEach(car=>{
-  car.children.forEach(child=>{
-   if(child.material&&child.material.emissive){
-    child.material.emissiveIntensity=
-     Math.sin(sirenTime*9)>0?2:.2;
+ const colors=["#657b8e","#8b7566","#8b9298","#6e8178","#a18a73","#596c81"];
+ for(let x=-85;x<=85;x+=17){
+  for(let z=-85;z<=85;z+=17){
+   if(Math.abs(x)<14||Math.abs(z)<14)continue;
+   const h=8+Math.random()*22,w=8+Math.random()*4;
+   const b=box("building",x,h/2,z,w,h,w,mat("buildingmat"+x+z,colors[Math.floor(Math.random()*colors.length)]));
+   const roof=box("roof",x,h+.1,z,w+.2,.25,w+.2,mat("roofmat"+x+z,"#343b45"));
+   for(let yy=3;yy<h-1;yy+=3){
+    for(let xx=-w/2+1;xx<w/2;xx+=2.5){
+     const win=box("window",x+xx,yy,z+w/2+.06,1.1,1.2,.08,mat("windowmat"+x+z+yy+xx,"#9bc6d1"));
+    }
    }
-  });
- });
-}
-
-// Trees and park decoration
-function makeBush(x,z){
- const bush=new THREE.Mesh(
-  new THREE.SphereGeometry(1.5,10,8),
-  new THREE.MeshStandardMaterial({color:0x245b32,roughness:1})
- );
- bush.position.set(x,1,z);
- bush.scale.set(1.5,.8,1);
- bush.castShadow=true;
- scene.add(bush);
-}
-
-for(let i=0;i<45;i++){
- const x=(Math.random()-.5)*700;
- const z=(Math.random()-.5)*700;
- if(Math.abs(x)<30||Math.abs(z)<30)continue;
- makeBush(x,z);
-}
-
-// Decorative water area
-const water=new THREE.Mesh(
- new THREE.PlaneGeometry(90,120),
- new THREE.MeshStandardMaterial({
-  color:0x167caa,
-  roughness:.18,
-  metalness:.35,
-  transparent:true,
-  opacity:.9
- })
-);
-water.rotation.x=-Math.PI/2;
-water.position.set(310,.08,250);
-scene.add(water);
-
-// Railway tracks
-function makeRailway(){
- const railMat=new THREE.MeshStandardMaterial({
-  color:0x777b80,
-  metalness:.8,
-  roughness:.25
- });
- const sleeperMat=new THREE.MeshStandardMaterial({
-  color:0x55402d
- });
-
- for(const x of [285,289]){
-  const rail=new THREE.Mesh(
-   new THREE.BoxGeometry(.18,.2,180),
-   railMat
-  );
-  rail.position.set(x,.2,300);
-  scene.add(rail);
+  }
  }
-
- for(let z=210;z<390;z+=3){
-  const sleeper=new THREE.Mesh(
-   new THREE.BoxGeometry(7,.15,.5),
-   sleeperMat
-  );
-  sleeper.position.set(287,.1,z);
-  scene.add(sleeper);
+ const trunk=mat("trunk","#61432b"),leaves=mat("leaves","#28623b");
+ for(let i=0;i<35;i++){
+  const x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;
+  if(Math.abs(x)<13||Math.abs(z)<13)continue;
+  const t=BABYLON.MeshBuilder.CreateCylinder("tree",{height:2,diameter:.45},scene);
+  t.position.set(x,1,z);t.material=trunk;
+  const f=BABYLON.MeshBuilder.CreateSphere("leaves",{diameter:3.2},scene);
+  f.position.set(x,3,z);f.material=leaves;
  }
 }
-makeRailway();
-
-// More attractive sky and ambient lighting
-const skyLight=new THREE.HemisphereLight(
- 0xffffff,0x526b45,1.1
-);
-scene.add(skyLight);
-
-// Keep character and car inside the playable city
-function limitPlayerArea(){
- const target=onFoot?character:playerCar;
- if(!target)return;
-
- target.position.x=THREE.MathUtils.clamp(
-  target.position.x,-420,420
- );
- target.position.z=THREE.MathUtils.clamp(
-  target.position.z,-420,420
- );
+function createScene(){
+ scene=new BABYLON.Scene(engine);
+ scene.clearColor=new BABYLON.Color4(.48,.68,.82,1);
+ scene.fogMode=BABYLON.Scene.FOGMODE_EXP;
+ scene.fogDensity=.002;
+ scene.fogColor=new BABYLON.Color3(.48,.68,.82);
+ const light=new BABYLON.HemisphericLight("sun",new BABYLON.Vector3(0,1,0),scene);
+ light.intensity=.9;
+ const sun=new BABYLON.DirectionalLight("sunlight",new BABYLON.Vector3(-.5,-1,.3),scene);
+ sun.position=new BABYLON.Vector3(30,60,-30);sun.intensity=.7;
+ buildCity();
+ player=makePerson();
+ car=makeCar(5,8,"#c51d27","redcar");
+ makeCar(-5,12,"#e5e5e5","whitecar");
+ makeCar(8,-12,"#1767c5","bluecar");
+ makeCar(-10,-8,"#d9a51b","yellowcar");
+ police=makeCar(0,-35,"#202bdb","policecar");
+ police.metadata.police=true;
+ camera=new BABYLON.FollowCamera("camera",new BABYLON.Vector3(0,7,-12),scene);
+ camera.radius=12;camera.heightOffset=5;camera.rotationOffset=180;
+ camera.cameraAcceleration=.06;camera.maxCameraSpeed=10;
+ camera.lockedTarget=player;
+ scene.activeCamera=camera;
+ return scene;
 }
-
-// Upgrade existing animation loop without making a new one
-const oldUpdatePlayer=updatePlayer;
-updatePlayer=function(dt){
- oldUpdatePlayer(dt);
- limitPlayerArea();
- updateTraffic(dt);
- updateSirens(dt);
-};
-
-// Camera improvement
-const oldUpdateCamera=updateCamera;
-updateCamera=function(dt){
- oldUpdateCamera(dt);
-};
-
-// Additional mission reward
-let missionCompleted=false;
-
-function checkMission(){
- if(missionCompleted||!playerCar)return;
-
- if(playerCar.userData.stolen&&
-    Math.abs(playerCar.position.x)>150){
-  missionCompleted=true;
-  money+=250;
-  updateHUD();
-  showMessage('MISSION COMPLETE! BONUS +$250');
+function nearestCar(){
+ let best=null,dist=999;
+ for(const c of cars){
+  if(c===police)continue;
+  const d=BABYLON.Vector3.Distance(player.position,c.position);
+  if(d<5&&d<dist){best=c;dist=d;}
+ }
+ return best;
+}
+function enterCar(){
+ if(inCar)return;
+ const c=nearestCar();
+ if(!c){say("Move closer to a car!");return;}
+ car=c;inCar=true;player.setEnabled(false);
+ camera.lockedTarget=car;
+ el("mode").textContent="🚗 DRIVING";
+ el("enter").style.display="none";el("exit").style.display="block";
+ car.metadata.stolen=true;
+ policeAlert=1;
+ say("Car taken! Escape the police!");
+}
+function exitCar(){
+ if(!inCar)return;
+ inCar=false;speed=0;
+ player.position.copyFrom(car.position);
+ player.position.x+=3;
+ player.setEnabled(true);
+ camera.lockedTarget=player;
+ el("mode").textContent="🚶 ON FOOT";
+ el("enter").style.display="block";el("exit").style.display="none";
+ say("You left the car.");
+}
+function sellCar(){
+ if(!inCar||!car.metadata.stolen){say("Take a car first!");return;}
+ money+=500;
+ el("money").textContent=money;
+ say("Car sold! You earned $500.");
+ car.position.set(1000,0,1000);
+ inCar=false;speed=0;player.setEnabled(true);
+ player.position.set(0,0,0);
+ camera.lockedTarget=player;
+ el("mode").textContent="🚶 ON FOOT";
+ el("enter").style.display="block";el("exit").style.display="none";
+}
+function update(){
+ if(!started)return;
+ const target=inCar?car:player;
+ if(!inCar){
+  let dx=0,dz=0;
+  if(keys.up)dz+=1;if(keys.down)dz-=1;
+  if(keys.left)dx-=1;if(keys.right)dx+=1;
+  if(dx||dz){
+   const len=Math.hypot(dx,dz);dx/=len;dz/=len;
+   player.position.x+=dx*.13;
+   player.position.z-=dz*.13;
+   player.rotation.y=Math.atan2(dx,dz);
+  }
+ }else{
+  if(keys.accelerate)speed=Math.min(speed+.012,.38);
+  else if(keys.reverse)speed=Math.max(speed-.012,-.2);
+  else speed*=.985;
+  if(keys.handbrake)speed*=.85;
+  if(keys.left)car.rotation.y-=.035*(Math.abs(speed)*4+.2);
+  if(keys.right)car.rotation.y+=.035*(Math.abs(speed)*4+.2);
+  car.position.x+=Math.sin(car.rotation.y)*speed;
+  car.position.z+=Math.cos(car.rotation.y)*speed;
+ }
+ if(policeAlert>0){
+  const destination=inCar?car:player;
+  const direction=destination.position.subtract(police.position);
+  const distance=direction.length();
+  if(distance>5){
+   direction.normalize();
+   police.position.x+=direction.x*.045;
+   police.position.z+=direction.z*.045;
+   police.rotation.y=Math.atan2(direction.x,direction.z);
+  }else{
+   say("Police caught you! Escape!");
+   policeAlert=0;speed=0;
+  }
  }
 }
-
-const previousPlayerUpdate=updatePlayer;
-updatePlayer=function(dt){
- previousPlayerUpdate(dt);
- checkMission();
-};
-
-showMessage('City upgrade loaded!');
- 
+createScene();
+el("loading").textContent="3D city ready!";
+el("start").addEventListener("click",()=>{
+ started=true;
+ el("startScreen").style.display="none";
+ el("hud").style.display="flex";
+ el("controls").style.display="flex";
+ el("actions").style.display="flex";
+ say("Welcome! Explore the city.");
+});
+document.querySelectorAll("[data-key]").forEach(btn=>{
+ const k=btn.dataset.key;
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});
+ ["pointerup","pointercancel","pointerleave"].forEach(evt=>
+  btn.addEventListener(evt,e=>{e.preventDefault();keys[k]=false;})
+ );
+});
+el("enter").onclick=enterCar;
+el("exit").onclick=exitCar;
+el("sell").onclick=sellCar;
+engine.runRenderLoop(()=>{
+ if(scene){update();scene.render();}
+});
+window.addEventListener("resize",()=>engine.resize());
+})();
+</script>
+</body>
+</html>
