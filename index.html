@@ -391,5 +391,23 @@ window.addEventListener("resize",()=>{
  renderer.setSize(window.innerWidth,window.innerHeight);
 });
 </script>
+ <script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+import { GLTFLoader } from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+const loader = new GLTFLoader();
+
+loader.load('./Red-sports-car.glb', function(gltf) {
+    const car = gltf.scene;
+    car.scale.set(1, 1, 1);
+    car.position.set(0, 0, 0);
+    scene.add(car);
+}, undefined, function(error) {
+    console.error('Car loading error:', error);
+});
+ </script>
 </body>
 </html>
