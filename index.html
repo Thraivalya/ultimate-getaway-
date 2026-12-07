@@ -81,7 +81,7 @@ function loadBuilding(file,x,z,width){return new Promise(resolve=>loader.load('.
  const bb=new THREE.Box3().setFromObject(obj);obj.position.set(x,-bb.min.y,z);obj.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});
  scene.add(obj);const size=new THREE.Box3().setFromObject(obj).getSize(new THREE.Vector3());obstacles.push({x,z,rx:Math.max(3,size.x*.43),rz:Math.max(3,size.z*.43)});resolve(true);
 },undefined,e=>{console.warn('Building not loaded:',file,e);resolve(false);}));}
-await Promise.all([
+ Promise.all([
  loadBuilding('apartment-block-02.glb',-78,-76,39),
  loadBuilding('edwardian-corner-building.glb',78,-76,40),
  loadBuilding('painted-victorian-row-houses.glb',-78,76,42),
