@@ -173,7 +173,7 @@ const clock=new THREE.Clock();let walkPhase=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const pos=getPosition();
  if(inCar){
   speed+=(keys.forward?22:0)+(keys.back?-15:0);if(!keys.forward&&!keys.back)speed*=Math.pow(.965,dt*60);speed=THREE.MathUtils.clamp(speed,-10,33);
-  if(Math.abs(speed)>.5)heading+=((keys.left?1:0)-(keys.right?1:0))*dt*(1.65+Math.abs(speed)*.035)*(speed>=0?1:-1);
+  if(Math.abs(speed)>.5)heading-=((keys.left?1:0)-(keys.right?1:0))*dt*(1.65+Math.abs(speed)*.035)*(speed>=0?1:-1);
   const nx=pos.x+Math.sin(heading)*speed*dt,nz=pos.z+Math.cos(heading)*speed*dt;
   if(collides(nx,nz)){if(Math.abs(speed)>6&&performance.now()-lastHit>650){condition=Math.max(0,condition-Math.ceil(Math.abs(speed)*.5));conditionEl.textContent=condition;wanted=Math.min(5,wanted+1);wantedEl.textContent=wanted;say('Crash! Vehicle damage reduced its value.');lastHit=performance.now();}speed*=-.2;}
   else{pos.x=nx;pos.z=nz;}activeCar.rotation.y=heading;
