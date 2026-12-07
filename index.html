@@ -112,7 +112,7 @@ function fallbackCar(group,color=0xb70e19){
  for(const x of [-1.12,1.12])for(const z of [-1.4,1.4]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,16),standard(0x111111));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);group.add(w);}
 }
 fallbackCar(playerCar);
-loader.load('./red-sports-car.glb',g=>{
+loader.load('./Red-sports-car.glb',g=>{
  playerCar.remove(...playerCar.children);playerCarModel=g.scene;
  const b=new THREE.Box3().setFromObject(playerCarModel),s=b.getSize(new THREE.Vector3());playerCarModel.scale.setScalar(4.6/Math.max(s.x,s.z,1));
  const bb=new THREE.Box3().setFromObject(playerCarModel);playerCarModel.position.y=-bb.min.y;
